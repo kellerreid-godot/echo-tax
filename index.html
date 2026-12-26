@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Echo Tax — Who gets remembered?</title>
+<style>
+:root{--paper:#fcf6e9;--ink:#102d36;--muted:#43565d;--teal:#00665f;--accent:#a64218;--line:#bac6ba;--warm:#f2e9d9}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.5 system-ui,sans-serif;border-top:10px solid var(--ink)}main{max-width:880px;margin:auto;padding:1rem clamp(12px,4vw,34px) 3rem}
+header{display:flex;gap:6px 20px;flex-wrap:wrap;justify-content:space-between;letter-spacing:.09em;border-bottom:2px solid var(--ink);padding:0 0 1rem;color:var(--teal);font:bold .8rem/1.4 monospace}
+h1,h2,p{margin:0}h1{font:700 clamp(2.15rem,6.75vw,4.1rem)/1.05 Georgia,serif;letter-spacing:-.045em;margin:1.6rem 0 .65rem}h2{font:700 1.6rem/1.18 Georgia,serif;margin:1.25rem 0 .5rem}p{margin:.72rem 0}p.lead{max-width:45rem;font-size:1.09rem;color:#203d44}.box{margin:1.2rem 0;padding:1rem clamp(12px,3vw,24px);background:#fffdf5;border:1px solid var(--line);border-radius:12px}small,.small{font-size:.89rem;color:var(--muted)}label{font-weight:700}select,button{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--ink);padding:6px 10px;cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:#fff}select{min-width:0;max-width:100%;font-size:1rem}select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #cb5015;outline-offset:3px}summary{cursor:pointer;min-height:42px}input{width:100%;margin:0;min-height:45px;accent-color:var(--teal);cursor:pointer}.controls{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}.controls button{flex:1 1 auto;font-size:.93rem}.num,output,table,.score{font-variant-numeric:tabular-nums}.bar{height:13px;overflow:hidden;margin:.22rem 0 .85rem;background:#ede9dd;border-radius:4px}.bar i{display:block;height:100%;background:var(--accent)}.bar.second i{background:var(--teal)}
+.score{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.score b,output{font-weight:800;font-size:1.35rem}.score b{color:var(--accent)}.score:nth-of-type(n) .eq,output{color:var(--teal)}
+#ruling{font-weight:750}#stats{margin:.65rem 0 0;padding-top:.5rem;border-top:1px solid var(--line)}#squares{display:grid;grid-template-columns:repeat(16,1fr);gap:6px;margin:.5rem 0}.tile{display:block;background:var(--teal);color:white;border-radius:4px;text-align:center;font-weight:750;font-size:.95rem;line-height:1.4}.tile.loss{background:var(--accent);border-radius:30px}.tile.tie{color:var(--ink);background:var(--line)}.scorecard{margin:1.2rem 0 0;padding:1.1rem 1.2rem;color:var(--paper);background:var(--ink);border-radius:10px}.scorecard strong{color:#ffcf83}table{border-collapse:collapse;font-size:.91rem;width:100%;margin:.6rem 0}th,td{text-align:right;padding:.35rem .15rem;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}details{margin:1.4rem 0}.caption{font-size:.9rem;margin:1rem 0}footer{border-top:1px solid var(--line);margin-top:1.8rem;font-size:.88rem;color:var(--muted);padding-top:.75rem}
+@media(max-width:490px){#squares{grid-template-columns:repeat(8,1fr)}.score span{font-size:.92rem}body{font-size:16px}.tile{line-height:1.5}th,td{font-size:.8rem}.scorecard{padding:12px}.box{padding:12px}.controls{gap:6px}.controls button{font-size:.85rem}}
+</style></head><body><main>
+<header><span>ECHO TAX &nbsp;/&nbsp; 01</span><span>OFFLINE EXPERIMENT</span></header>
+<h1>Who gets remembered?</h1>
+<p class="lead">256 desks send messages on a made-up wire. Each signs with a fixed code: A, B, C or D. Just 16 desks account for 77% of the traffic. Can a tiny model remember the quiet ones?</p>
+<p>Same training budget. One model repeats messages in proportion to traffic; the other gives every desk equal time. Test both on new message IDs from the same desks.</p>
+<noscript>To move the slider, open this local file in a browser with JavaScript. Main results: 49.1% to 75.6% giving every desk a vote, 72.8% to 74.9% by traffic. A lookup table gets 100%.</noscript>
+<div class="controls"><label for="phase">Which experiment?</label><select id="phase"><option value="replication">32 fresh wires</option><option value="pilot">Pilot · 1 wire, 4 seed pairs</option><option value="order">8 code-order controls</option></select></div>
+<section class="box" aria-label="Change the scoring rule">
+<div class="controls"><label for="share">Loud desks’ share of the score</label><output for="share" id="label">6.25%</output></div>
+<input type="range" min="0" max="6400" step="1" value="400" id="share" aria-label="Loud desks’ share of the score">
+<div class="controls" id="preset"><button data-n="0">Quiet only</button><button data-n="400" aria-pressed="true">Equal desks</button><button data-n="4900">Traffic</button><button data-n="6400">Loud only</button></div>
+<p class="small">This changes how we score stored predictions. No training or network connection needed.</p>
+<div class="score"><span>Traffic replay</span><b id="v">49.1%</b></div><div class="bar"><i id="barv" style="width:49.1%"></i></div>
+<div class="score"><span>Equal replay</span><b class="eq" id="e">75.6%</b></div><div class="bar second"><i id="bare" style="width:75.6%"></i></div>
+<div role="status" aria-live="polite"><p id="ruling"></p><p class="small num" id="interval"></p><p class="small" id="stats"></p></div>
+<div id="squares" aria-hidden="true"></div>
+<small>Each mark is a pair: + equal replay did better, − traffic replay did better, = tie. Same order throughout.</small></section>
+<div class="scorecard"><strong>Try this:</strong> choose the pilot and switch from equal desks to traffic. The winner changes. Do that on the 32 new wires. It doesn’t change on average, though 12 of the 32 pairs show that original flip.</div>
+<h2>What stayed true?</h2>
+<p>On the 240 quiet desks, equal replay won all 32 new comparisons. It was worse on the 16 loud desks in 22 of 32. In this setup, scoring by traffic alone can hide how far apart they are.</p>
+<p><b>A lookup table gets 100%.</b> Each desk always uses its own code. This is a test of memorization under a fixed budget, not fact-checking, new sources, or which voices deserve trust.</p>
+<details><summary>Check the individual pairs</summary><table><caption>Code accuracy under the current rule</caption><thead><tr><th>Wire seed</th><th>Fit seed</th><th>Traffic</th><th>Equal</th></tr></thead><tbody id="detail"></tbody></table></details>
+<details><summary>How to read the experiment</summary>
+<p>Training: four unique records per desk. Traffic replay repeats each loud record 49 times and each quiet record once. Equal replay repeats every record four times. Both see 4,096 records per epoch, identical code frequencies and the same random initial weights per pair. Training: 12 epochs, next-byte prediction throughout. No real data.</p>
+<p>Test: four new IDs per desk; 960 quiet rows and 64 loud rows. Loud share is 6.25% under equal scoring or 76.5625% under traffic. For any loud share p, score = p × loud accuracy + (1 − p) × quiet accuracy. The exact recorded hit counts drive the chart.</p>
+<p>The 32 paired differences vary by generated wire and initialization. The 95% paired t intervals on the two preselected scores are descriptive for this generator only. Other slider positions are exploratory. No multiple-testing adjustment. The eight separate stress pairs align the correct code at each training position without aligning the desk. They are not pooled with the main result.</p></details>
+<footer>Echo Tax · 44 matched pairs including pilot and controls. Bundled counts only. No accounts, analytics, storage or external assets.</footer></main>
+<script>
+'use strict';
+const records=[["pilot",0,250117,17,438,50,532,27],["pilot",1,250117,41,466,40,673,39],["pilot",2,250117,73,508,50,722,37],["pilot",3,250117,109,434,45,695,43],["replication",0,630101,730101,421,48,872,55],["replication",1,630102,730102,466,49,473,34],["replication",2,630103,730103,441,48,893,59],["replication",3,630104,730104,460,45,745,48],["replication",4,630105,730105,453,50,601,37],["replication",5,630106,730106,395,45,913,56],["replication",6,630107,730107,408,51,588,38],["replication",7,630108,730108,438,54,886,60],["replication",8,630109,730109,478,49,752,56],["replication",9,630110,730110,357,48,457,37],["replication",10,630111,730111,469,54,862,56],["replication",11,630112,730112,418,45,847,60],["replication",12,630113,730113,459,48,611,33],["replication",13,630114,730114,400,50,402,34],["replication",14,630115,730115,452,52,513,34],["replication",15,630116,730116,528,57,602,43],["replication",16,630117,730117,456,57,866,56],["replication",17,630118,730118,523,56,787,53],["replication",18,630119,730119,470,45,871,52],["replication",19,630120,730120,450,62,904,54],["replication",20,630121,730121,597,55,816,52],["replication",21,630122,730122,454,51,739,41],["replication",22,630123,730123,405,54,808,51],["replication",23,630124,730124,494,58,822,53],["replication",24,630125,730125,403,52,604,40],["replication",25,630126,730126,406,51,609,45],["replication",26,630127,730127,421,53,825,52],["replication",27,630128,730128,474,58,701,49],["replication",28,630129,730129,412,50,698,46],["replication",29,630130,730130,470,51,868,58],["replication",30,630131,730131,484,52,586,40],["replication",31,630132,730132,469,55,728,48],["order",0,640101,740101,498,58,811,59],["order",1,640102,740102,438,57,769,46],["order",2,640103,740103,460,59,828,58],["order",3,640104,740104,469,44,653,51],["order",4,640105,740105,470,58,928,64],["order",5,640106,740106,414,47,758,46],["order",6,640107,740107,540,62,853,62],["order",7,640108,740108,359,53,792,51]];
+const $=x=>document.getElementById(x), avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const pct=x=>x.toFixed(1)+'%',sign=x=>(x<0?'−':x>0?'+':'')+Math.abs(x).toFixed(1);
+function draw(){
+ const n=Number($('share').value), p=n/6400, phase=$('phase').value;
+ const label=(p*100).toFixed(4).replace(/\.?0+$/,'')+'%';
+ $('label').textContent=label;$('share').setAttribute('aria-valuetext',label);
+ document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',String(n===Number(b.dataset.n))));
+ const which=records.filter(r=>r[0]===phase);
+ const den=6400*960, num=(q,l)=>(6400-n)*q+n*15*l;
+ const pairs=which.map(([g,k,w,s,q,l,qq,ll])=>[w,s,num(q,l),num(qq,ll)]);
+ const a=avg(pairs.map(r=>r[2]))*100/den, b=avg(pairs.map(r=>r[3]))*100/den;
+ const ds=pairs.map(r=>100*(r[3]-r[2])/den),delta=avg(ds);
+ $('v').textContent=pct(a);$('e').textContent=pct(b);
+ $('barv').style.width=a+'%';$('bare').style.width=b+'%';
+ $('ruling').textContent='Equal minus traffic: '+sign(delta)+' percentage points.';
+ const wins=ds.filter(x=>x>0).length,losses=ds.filter(x=>x<0).length;
+ $('stats').textContent='Equal replay: '+wins+' wins · '+losses+' losses · '+(ds.length-wins-losses)+' ties';
+ const ci=2.039514*Math.sqrt(ds.reduce((s,x)=>s+(x-delta)**2,0)/(ds.length*(ds.length-1)));
+ $('interval').textContent=phase==='replication'&&(n===400||n===4900)?'95% paired interval: '+sign(delta-ci)+' to '+sign(delta+ci)+' points.'+(delta-ci<=0&&delta+ci>=0?' No clear winner.':''):phase==='replication'?'Exploratory view. Use Equal desks or Traffic for the planned comparisons.':phase==='pilot'?'Four starts on the same wire. The pilot is not included in the 32 fresh pairs.':'Different wires again. The correct code at every step is matched across arms.';
+ $('squares').replaceChildren();$('detail').replaceChildren();
+ pairs.forEach(([w,s,left,right],i)=>{
+  const mark=document.createElement('span');mark.className='tile '+(ds[i]>0?'win':ds[i]<0?'loss':'tie');
+  mark.textContent=ds[i]>0?'+':ds[i]<0?'−':'=';mark.title='Seed '+s+': '+sign(ds[i])+' points';$('squares').append(mark);
+  const tr=document.createElement('tr');[w,s,pct(left*100/den),pct(right*100/den)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});$('detail').append(tr);
+ });
+}
+$('phase').onchange=draw;$('share').oninput=draw;document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('share').value=b.dataset.n;draw()});draw();
+</script></body></html>
